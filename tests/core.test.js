@@ -53,3 +53,32 @@ test('secondary uniqueness ignores blanks, preserves identity key and exact text
  assert.throws(()=>validate(t,{...rules,columns:{code:{type:'string',unique:'true'}}}),/unique must be true or false/);
  assert.equal(diffTables(t,t,rules).unchanged,5);
 });
+
+test('integer rules require an exact mathematical integer within the safe range',()=>{
+ const rule={version:1,key:[],required:[],columns:{n:{type:'integer'}}};
+ const values=[
+  ['1.0',true],['1e3',true],['100e-2',true],['+.001E3',true],['01.',true],
+  ['-9007199254740991',true],['90071992547409910e-1',true],
+  ['-0.0e+9999999999999999999999',true],['+0e-9999999999999999999999',true],
+  ['1.0000000000000001',false],['9007199254740990.9',false],['1e-400',false],
+  ['101e-2',false],['1e-9999999999999999999999',false],['1e9999999999999999999999',false],
+  ['9007199254740992',false],['-9007199254740992',false],['-90071992547409910.1e-1',false],
+ ];
+ for(const [value,passes] of values){
+  const result=validate(parseCSV('n\n'+value),rule);
+  assert.equal(result.pass,passes,value);
+  if(!passes)assert.equal(result.issues[0].code,'type',value);
+ }
+});
+
+test('numeric bounds and finite approximate number rules are unchanged',()=>{
+ const csv=value=>parseCSV('n\n'+value);
+ const base={version:1,key:[],required:[],columns:{n:{type:'number',max:1}}};
+ assert(validate(csv('1.0000000000000001'),base).pass);
+ assert(validate(csv('1e-400'),base).pass);
+ assert.equal(validate(csv('1e400'),base).issues[0].code,'type');
+ const integers={...base,columns:{n:{type:'integer',min:1,max:10}}};
+ assert(validate(csv('100e-2'),integers).pass);
+ assert.equal(validate(csv('00e-400'),integers).issues[0].code,'range');
+ assert.equal(validate(csv('11e0'),integers).issues[0].code,'range');
+});

@@ -46,6 +46,18 @@ function calendarDate(value,format){
   const leap=year%4===0&&(year%100!==0||year%400===0);
   return day<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1];
 }
+// Check the decimal text before accepting a rounded IEEE 754 value.
+function exactIntegerDigits(whole, fraction, exponent) {
+  const digits=(whole??'')+(fraction??'');
+  let last=digits.length-1;
+  while(last>=0&&digits[last]==='0')last--;
+  // A zero coefficient is exactly zero at any exponent.
+  if(last<0)return true;
+  const trailingZeros=digits.length-1-last;
+  // A file-bounded digit count is far below Number's safe integer limit.
+  // An exponent too large to represent precisely cannot affect this comparison.
+  return (fraction?.length??0)-Number(exponent??0)<=trailingZeros;
+}
 function issue(line,column,code,message){return {line,column,code,message};}
 export function checkRules(rules, headers) {
   if(!rules||typeof rules!=='object'||Array.isArray(rules)||rules.version!==1)throw new Error('Rules must be an object with version: 1.');
@@ -94,10 +106,12 @@ export function validate(table,rules) {
       }
       let valid=true;
       if(r.type==='number'||r.type==='integer'){
-        valid=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)&&Number.isFinite(Number(value));
-        if(r.type==='integer')valid=valid&&Number.isSafeInteger(Number(value));
+        const decimal=/^[+-]?(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(value);
+        const numeric=Number(value);
+        valid=!!decimal&&Number.isFinite(numeric);
+        if(r.type==='integer')valid=valid&&Number.isSafeInteger(numeric)&&exactIntegerDigits(decimal[1],decimal[2]??decimal[3],decimal[4]);
         if(!valid)issues.push(issue(row.line,column,'type',`Expected a finite ${r.type}${r.type==='integer'?' within JavaScript safe integer range':''}; found ${JSON.stringify(value)}.`));
-        else for(const bound of ['min','max'])if(r[bound]!==undefined&&(bound==='min'?Number(value)<r[bound]:Number(value)>r[bound]))issues.push(issue(row.line,column,'range',`Value must be ${bound==='min'?'at least':'at most'} ${r[bound]}.`));
+        else for(const bound of ['min','max'])if(r[bound]!==undefined&&(bound==='min'?numeric<r[bound]:numeric>r[bound]))issues.push(issue(row.line,column,'range',`Value must be ${bound==='min'?'at least':'at most'} ${r[bound]}.`));
       }
       if(r.type==='date'){
         const formats=r.formats??['YYYY-MM-DD'];

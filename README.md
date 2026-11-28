@@ -54,6 +54,9 @@ blank values skip type checks; add them to `required` to disallow blanks. Unknow
 rule options and missing referenced columns fail closed. Keys and comparisons use
 exact cell strings, preserving leading zeros, case and whitespace. Whitespace-only
 keys/required fields are treated as missing. No automatic cleanup rewrites your data.
+Integer rules accept decimal and scientific notation for exact whole values
+(e.g. `1.0`, `1e3`, `100e-2`). They reject a nonzero fractional part even if
+JavaScript would round it to an integer. Number rules remain approximate.
 
 ### Optional unique values
 
