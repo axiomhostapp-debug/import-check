@@ -105,7 +105,7 @@ node tests/public-data.mjs /path/to/original-public-exports
 Unit tests use small internal cases for boundary behavior. Release checks separately
 use original USDA FoodData Central and OurAirports exports sourced by an independent
 research worker, not generated CSV documents. See `docs/public-data-results.json` and
-the release provenance notes. Public files are not bundled into this repository.
+the release provenance notes. Public files are not bundled into this repository. The [large duplicate-key browser check](docs/usda-large-key-qa.md) shows that the full report survives more than 155,000 key issues on an original USDA export.
 
 ### Real-data example: monthly price changes
 

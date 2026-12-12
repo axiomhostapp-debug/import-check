@@ -92,9 +92,10 @@ function keyIndex(table, rules) {
   return {map,issues};
 }
 export function validate(table,rules) {
-  checkRules(rules,table.headers);const issues=[];
+  checkRules(rules,table.headers);
+  // Reuse the issue array instead of passing a potentially large array as call arguments.
+  const issues=rules.key.length?keyIndex(table,rules).issues:[];
   const seen=new Map(Object.entries(rules.columns).filter(([,r])=>r.unique).map(([column])=>[column,new Map()]));
-  if(rules.key.length)issues.push(...keyIndex(table,rules).issues);
   for(const row of table.rows){
     for(const column of rules.required)if(!row.values[column].trim())issues.push(issue(row.line,column,'required','A value is required.'));
     for(const [column,r] of Object.entries(rules.columns)){

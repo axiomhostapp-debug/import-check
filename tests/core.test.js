@@ -82,3 +82,17 @@ test('numeric bounds and finite approximate number rules are unchanged',()=>{
  assert.equal(validate(csv('00e-400'),integers).issues[0].code,'range');
  assert.equal(validate(csv('11e0'),integers).issues[0].code,'range');
 });
+
+test('large duplicate-key reports retain every issue and later row validation', () => {
+  const rows = 155_000;
+  const input = parseCSV('id,name\n' + 'same,value\n'.repeat(rows - 1) + 'same,\n');
+  const report = validate(input, {version:1, key:['id'], required:['name'], columns:{}});
+  assert.equal(report.pass, false);
+  assert.equal(report.rowCount, rows);
+  assert.equal(report.issues.length, rows);
+  assert.equal(report.issues[0].code, 'duplicate_key');
+  assert.equal(report.issues[0].line, 3);
+  assert.equal(report.issues.at(-2).code, 'duplicate_key');
+  assert.equal(report.issues.at(-1).code, 'required');
+  assert.equal(report.issues.at(-1).line, rows + 1);
+});
