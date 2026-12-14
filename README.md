@@ -120,6 +120,10 @@ The Firefox test used the original November and December 2026 exports:
 
 The report showed **211 price changes, 2 additions, 5 removals, and 3,438 shared items with unchanged prices**. For example, `0140B` went from $14.95 to $19.95 and `0120B` went from $18.95 to $16.95. With the column filter cleared, all 3,649 shared rows show as changed because their effective date changed. The download pages roll forward monthly; check the dates and hashes before expecting these exact totals. Oregon's separate price-change report also tracks catalog events beyond price changes, so its totals need not match.
 
+### Real-data example: choosing a composite key
+
+[Compare two official INSEE commune registers](docs/insee-composite-key.md) to see why a commune code alone can give ambiguous matches and how to isolate name changes.
+
 ## Limits
 
 - UTF-8 only, maximum 20 MiB per file and 200,000 data rows. No XLSX/PDF, locale
