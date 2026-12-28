@@ -124,6 +124,14 @@ The report showed **211 price changes, 2 additions, 5 removals, and 3,438 shared
 
 [Compare two official INSEE commune registers](docs/insee-composite-key.md) to see why a commune code alone can give ambiguous matches and how to isolate name changes.
 
+### Real-data example: inspection records and business identifiers
+
+[NYC restaurant inspection records](docs/dohmh-inspection-grain-qa.md) show why a business identifier is not necessarily a row key. Chromium testing of a 226-row sample reported 204 current-file duplicate-key findings; a deliberately grouped 22-establishment summary matched unchanged after reordering.
+
+### Real-data example: stable identifiers across schedule exports
+
+[Metro-North GTFS snapshot comparison](docs/gtfs-snapshot-qa.md) shows how unique trip IDs can be disjoint between exports and why that result alone does not establish changes in train service.
+
 ## Limits
 
 - UTF-8 only, maximum 20 MiB per file and 200,000 data rows. No XLSX/PDF, locale
