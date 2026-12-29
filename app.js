@@ -207,7 +207,8 @@ function render() {
   const check = report.validation;
   get('results-title').textContent = !check.pass ? 'Needs attention' : report.comparison && !report.comparison.comparable ? 'Validation passed; comparison blocked' : 'Passed validation';
   const validation = section(target, 'Current export',
-    report.files.current + ' · ' + check.rowCount + ' data rows · ' + check.issues.length + ' issues');
+    report.files.current + ' · ' + check.rowCount + ' data rows · ' + check.issues.length + ' issues · ' +
+    check.columnCount + ' parsed column' + (check.columnCount === 1 ? '' : 's'));
   validation.append(element('span', check.pass ? 'PASS' : 'FAIL', 'badge strong-badge'));
   if (check.issues.length) issues(validation, check.issues);
   else validation.append(element('p', report.rules.key.length || report.rules.required.length || Object.keys(report.rules.columns).length ? 'No issues found by the selected checks.' : 'CSV structure is valid. No row rules were selected.'));

@@ -30,7 +30,7 @@ Downloaded reports can contain original cell values and filenames: review before
 PASS means the current file satisfies the selected rules, not that an external system
 will accept it. Baseline comparison has a separate result. Missing or duplicate keys
 block comparison rather than guessing matches. A schema mismatch blocks comparison;
-column order differences alone do not. Empty rules check CSV structure only.
+column order differences alone do not. Empty rules check CSV structure only. The current-export summary and JSON report expose the parsed column count; compare it with the intended schema. A valid one-column file is not automatically an error. [See the Census delimiter QA case](docs/parsed-column-count-qa.md).
 
 ## Rules
 
