@@ -121,7 +121,7 @@ export function validate(table,rules) {
       if(r.enum&&!r.enum.includes(value))issues.push(issue(row.line,column,'enum',`Choose one of: ${r.enum.join(', ')}.`));
     }
   }
-  return {pass:issues.length===0,issues,rowCount:table.rows.length};
+  return {pass:issues.length===0,issues,rowCount:table.rows.length,columnCount:table.headers.length};
 }
 export function diffTables(baseline,current,rules){
   checkRules(rules,baseline.headers);checkRules(rules,current.headers);

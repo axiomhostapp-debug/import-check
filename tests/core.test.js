@@ -96,3 +96,16 @@ test('large duplicate-key reports retain every issue and later row validation', 
   assert.equal(report.issues.at(-1).code, 'required');
   assert.equal(report.issues.at(-1).line, rows + 1);
 });
+
+test('parsed column count reports the selected delimiter without changing validation semantics',()=>{
+  const empty={version:1,key:[],required:[],columns:{}};
+  const raw='id|name\n1|a\n2|b\n';
+  assert.deepEqual(validate(parseCSV(raw),empty),{pass:true,issues:[],rowCount:2,columnCount:1});
+  assert.deepEqual(validate(parseCSV('id,name\n1,a\n2,b\n'),empty),{pass:true,issues:[],rowCount:2,columnCount:2});
+  assert.deepEqual(validate(parseCSV('message\nalpha|beta\ngamma|delta\n'),empty),{pass:true,issues:[],rowCount:2,columnCount:1});
+  assert.equal(validate(parseCSV('id;name',';'),empty).columnCount,2);
+  assert.throws(()=>validate(parseCSV(raw),{...empty,required:['id']}),/missing columns: id/);
+  const failed=validate(parseCSV('id,name\n1,'),{...empty,required:['name']});
+  assert.equal(failed.pass,false);
+  assert.equal(failed.columnCount,2);
+});
