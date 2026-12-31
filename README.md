@@ -20,7 +20,7 @@ Downloaded reports can contain original cell values and filenames: review before
 
 ## Workflow
 
-1. Select the current UTF-8 export and its delimiter (comma, semicolon or tab).
+1. Select the current UTF-8 CSV with a header row and its delimiter (comma, semicolon or tab). If a source has no headers, add the documented column names to a separate copy first. [See the NOAA station example](docs/noaa-headerless-csv-qa.md).
 2. Enter exact key and required column names, one per line. Composite keys are supported.
 3. Optionally configure column rules in the JSON editor or import a saved rules file.
 4. Select a baseline export to compare additions, removals and changed values.
